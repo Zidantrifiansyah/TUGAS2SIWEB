@@ -8,7 +8,6 @@ if (!$id) {
     exit;
 }
 
-// Cek apakah data ada
 $stmt = $pdo->prepare("SELECT name FROM users WHERE id = ?");
 $stmt->execute([$id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -18,7 +17,6 @@ if (!$user) {
     exit;
 }
 
-// Hapus
 $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
 $stmt->execute([$id]);
 

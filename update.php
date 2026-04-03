@@ -8,7 +8,6 @@ if (!$id) {
     exit;
 }
 
-// Ambil data user
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -29,17 +28,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name_val  = htmlspecialchars($name);
     $email_val = htmlspecialchars($email);
 
-    // Validasi
     if ($name === '') {
-        $errors['name'] = 'Username tidak boleh kosong.';
+        $errors['name'] = 'Please fill out this field.';
     }
     if ($email === '') {
-        $errors['email'] = 'Email tidak boleh kosong.';
+        $errors['email'] = 'Please fill out this field.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors['email'] = 'Invalid email address.';
     }
 
-    // Cek duplikat (selain diri sendiri)
     if (empty($errors)) {
         $stmt = $pdo->prepare("SELECT id FROM users WHERE (email = ? OR name = ?) AND id != ?");
         $stmt->execute([$email, $name, $id]);
@@ -48,7 +45,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Update
     if (empty($errors)) {
         $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ? WHERE id = ?");
         $stmt->execute([$name, $email, $id]);
@@ -68,8 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 
 <div class="card">
-    <h1 class="card-title"><span>Update</span> User</h1>
-    <div class="divider"></div>
+    <h1 class="card-title">Update User</h1>
 
     <form method="POST" action="update.php?id=<?= $id ?>" novalidate>
         <div class="form-group">
@@ -79,12 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 id="name"
                 name="name"
                 value="<?= $name_val ?>"
-                class="<?= isset($errors['name']) ? 'error' : '' ?>"
                 autocomplete="off"
             >
             <?php if (isset($errors['name'])): ?>
-                <div class="alert alert-error" style="margin-top:0.4rem; margin-bottom:0;">
-                    <span class="alert-icon">⚠</span>
+                <div class="alert alert-error">
                     <?= $errors['name'] ?>
                 </div>
             <?php endif; ?>
@@ -97,12 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 id="email"
                 name="email"
                 value="<?= $email_val ?>"
-                class="<?= isset($errors['email']) ? 'error' : '' ?>"
                 autocomplete="off"
             >
             <?php if (isset($errors['email'])): ?>
-                <div class="alert alert-error" style="margin-top:0.4rem; margin-bottom:0;">
-                    <span class="alert-icon">⚠</span>
+                <div class="alert alert-error">
                     <?= $errors['email'] ?>
                 </div>
             <?php endif; ?>
